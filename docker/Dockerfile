@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN pip install --no-cache-dir uv
 
 # Copy dependency definitions first for better build caching
-COPY pyproject.toml uv.lock ./
+COPY pyproject.toml uv.lock params.yaml dvc.yaml ./
 
 # Install project dependencies
 RUN uv sync --frozen --no-dev --no-install-project

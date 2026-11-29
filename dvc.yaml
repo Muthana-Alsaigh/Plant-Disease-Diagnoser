@@ -1,0 +1,19 @@
+stages:
+  ingest:
+    cmd: uv run python src/ingest.py
+
+    deps:
+      - src/ingest.py
+      - src/common.py
+      - src/schemas.py
+      - src/validate.py
+      - data/Plant_leave_diseases_dataset_without_augmentation
+
+    params:
+      - paths.dataset
+      - data.image_extensions
+      - data.image
+
+    outs:
+      - reports/ingestion/inventory.csv
+      - reports/ingestion/invalid_images.csv

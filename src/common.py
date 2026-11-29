@@ -8,34 +8,64 @@ import hashlib
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any
+from yaml import safe_load
 
 import numpy as np
 import tensorflow as tf
 
 
 ROOT = Path(__file__).resolve().parents[1] # Path(__file__): Corrent file ath object; resolve: absolute; parents[1]: one level up
+
+PARAMS_PATH = ROOT / "params.yaml"
+
+with PARAMS_PATH.open('r', encoding='utf-8') as file:
+    PARAMS = safe_load(file)
+
+
+if not isinstance(PARAMS, dict):
+    raise ValueError("params.yaml must contain a YAML mapping.")
+
+
+def get_config(*keys: str) -> Any:
+    """Retrieve a nested configuration value."""
+    value = PARAMS
+
+    for key in keys:
+        if not isinstance(value, dict) or key not in value:
+            raise KeyError(f"Configuration key not found: {'.'.join(keys)}")
+
+        value = value[key]
+
+    return value
+
+
+def get_path(*keys: str) -> Path:
+    """Resolve a configured project path."""
+    return (ROOT / get_config("paths",*keys)).expanduser().resolve()
+
+
 DATA, REPORTS, MODELS = ROOT / "data", ROOT / "reports", ROOT / "models"  # path objects concats with '/'
 
 # Existing dataset directory
-DATASET_DIR = Path(str(DATA / "Plant_leave_diseases_dataset_without_augmentation")).expanduser().resolve()
+DATASET_DIR = get_path("dataset")
 
 
-MANIFESTS = DATA / "manifests"
-PROCESSED_DATA = DATA / "processed"
+MANIFESTS      = get_path("manifests")
+PROCESSED_DATA = get_path("processed_data")
 
-REPORTS = ROOT / "reports"
-GATES = REPORTS / "gates"
-METRICS = REPORTS / "metrics"
-PLOTS = REPORTS / "plots"
-COMPARISON_REPORTS = REPORTS / "model_comparison"
+REPORTS            = get_path("reports")
+GATES              = get_path("gates")
+METRICS            = get_path("metrics")
+PLOTS              = get_path("plots")
+COMPARISON_REPORTS = get_path("comparison_reports")
 
-MODELS = ROOT / "models"
-CHECKPOINTS = MODELS / "checkpoints"
-SAVED_MODELS = MODELS / "saved_models"
-TFLITE_MODELS = MODELS / "tflite"
+MODELS        = get_path("models")
+CHECKPOINTS   = get_path("checkpoints")
+SAVED_MODELS  = get_path("saved_models")
+TFLITE_MODELS = get_path("tflite_models")
 
-NOTEBOOKS = ROOT / "notebooks"
-CONFIGS = ROOT / "configs"
+NOTEBOOKS = get_path("notebooks")
+CONFIGS = get_path("configs")
 
 # Create project directories if they don't exist.
 PROJECT_DIRECTORIES = [
@@ -48,7 +78,7 @@ for directory in PROJECT_DIRECTORIES:
     directory.mkdir(parents=True, exist_ok=True)
 
 # Seed initialization
-SEED = 42
+SEED = get_config("project", "seed")
 
 def set_seed(seed: int = SEED) -> None:
     """
@@ -71,31 +101,32 @@ def set_seed(seed: int = SEED) -> None:
 # ============================================================
 # Images CONFIGURATION
 # ============================================================
-IMAGE_SIZE = (224, 224)
-IMAGE_HEIGHT = IMAGE_SIZE[0]
-IMAGE_WIDTH = IMAGE_SIZE[1]
 
-IMAGE_CHANNELS = 3
-IMAGE_MODE = "RGB"
+IMAGE_CONF = get_config("data", "image")
+IMAGE_SIZE = (IMAGE_CONF['height'], IMAGE_CONF['height'])
+IMAGE_HEIGHT, IMAGE_WIDTH = IMAGE_SIZE
 
-BATCH_SIZE = 32
+IMAGE_CHANNELS = IMAGE_CONF['channels']
+IMAGE_MODE     = IMAGE_CONF['color_mode']
+
+BATCH_SIZE = get_config('preprocessing','batch_size')
 
 # TensorFlow automatically chooses an appropriate prefetch buffer.
 AUTOTUNE = tf.data.AUTOTUNE
 
-IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+IMAGE_EXTENSIONS = set(get_config('data','image_extensions'))
 
-MIN_IMAGE_WIDTH = 64
-MIN_IMAGE_HEIGHT = 64
+MIN_IMAGE_WIDTH  = IMAGE_CONF['min_width']
+MIN_IMAGE_HEIGHT = IMAGE_CONF['min_height']
 
 # ============================================================
 # DATASET CONFIGURATION
 # ============================================================
-TRAIN_RATIO = 0.70
-VALIDATION_RATIO = 0.15
-TEST_RATIO = 0.15
-
-SUPPORTED_SPLIT_NAMES = {"train", "validation", "test"}
+SPLIT_CONF            = get_config('data','split')
+TRAIN_RATIO           = SPLIT_CONF['train']
+VALIDATION_RATIO      = SPLIT_CONF['validation']
+TEST_RATIO            = SPLIT_CONF['test']
+SUPPORTED_SPLIT_NAMES = SPLIT_CONF['supported_splits']
 
 
 # ============================================================
@@ -163,7 +194,6 @@ def parse_class_name(class_name: str) -> tuple[str, str]:
 
 
 def get_plant_types(dataset_dir: Path = DATASET_DIR) -> list[str]:
-
     class_names = get_class_names(dataset_dir)
 
     plant_types = {
@@ -175,14 +205,12 @@ def get_plant_types(dataset_dir: Path = DATASET_DIR) -> list[str]:
 
 
 def get_diseases_by_plant(dataset_dir: Path = DATASET_DIR) -> dict[str, list[str]]:
-
     class_names = get_class_names(dataset_dir)
 
     diseases = {}
 
     for class_name in class_names:
         plant_type, disease = parse_class_name(class_name)
-
         diseases.setdefault(plant_type, []).append(disease)
 
     return {
@@ -194,7 +222,6 @@ def get_diseases_by_plant(dataset_dir: Path = DATASET_DIR) -> dict[str, list[str
 def get_class_names(dataset_dir: Path = DATASET_DIR) -> list[str]:
     """
     Discover class names from the dataset directory.
-
     Each immediate subdirectory is considered one class.
     """
 
@@ -261,7 +288,6 @@ def save_class_mapping(class_mapping: dict[str, int], path: Path | None = None) 
 def load_class_mapping(path: Path | None = None) -> dict[str, int]:
     """
     Load the saved class mapping.
-
     The same mapping must be used during training and inference.
     """
 
@@ -381,7 +407,6 @@ def discover_images(dataset_dir: Path = DATASET_DIR) -> list[dict[str, Any]]:
 def sha256_file(path: Path) -> str:
     """
     Calculate the SHA256 fingerprint of a file.
-
     Useful for dataset integrity checks and artifact tracking.
     """
 

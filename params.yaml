@@ -1,0 +1,86 @@
+
+project:
+  name: plant-disease-diagnosis
+  seed: 42
+
+paths:
+  dataset:        data/Plant_leave_diseases_dataset_without_augmentation
+  manifests:      data/manifests
+  processed_data: data/processed
+
+  reports:            reports
+  gates:              reports/gates
+  metrics:            reports/metrics
+  plots:              reports/plots
+  comparison_reports: reports/model_comparison
+
+  models:        models
+  checkpoints:   models/checkpoints
+  saved_models:  models/saved_models
+  tflite_models: models/tflite
+
+  notebooks: notetbooks
+  configs:   configs
+
+data:
+  source: PlantVillage
+
+  image_extensions:
+    - .jpg
+    - .jpeg
+    - .png
+    - .bmp
+    - .webp
+
+  image:
+    height: 224
+    width: 224
+    channels: 3
+    color_mode: RGB
+    min_width: 64
+    min_height: 64
+
+  split:
+    train: 0.70
+    validation: 0.15
+    test: 0.15
+    random_state: 42
+    supported_splits:
+      - train
+      - validation
+      - test
+
+preprocessing:
+  batch_size: 32
+  shuffle: true
+  cache: true
+  prefetch: true
+  normalization: rescaling
+
+model:
+  architecture: shared
+  include_healthy_class: true
+  plant_conditioning: true
+
+training:
+  epochs: 30
+  batch_size: 32
+  learning_rate: 0.001
+  optimizer: adam
+  loss: sparse_categorical_crossentropy
+
+  early_stopping:
+    enabled: true
+    monitor: val_loss
+    patience: 5
+    restore_best_weights: true
+
+evaluation:
+  metrics:
+    - accuracy
+    - precision
+    - recall
+    - f1_score
+
+  save_confusion_matrix: true
+  save_classification_report: true
