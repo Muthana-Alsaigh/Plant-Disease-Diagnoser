@@ -20,7 +20,7 @@ paths:
   saved_models:  models/saved_models
   tflite_models: models/tflite
 
-  notebooks: notetbooks
+  notebooks: notebooks
   configs:   configs
 
 data:
