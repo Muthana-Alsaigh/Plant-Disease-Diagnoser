@@ -11,6 +11,7 @@ from typing import Any
 from yaml import safe_load
 
 import numpy as np
+import pandas as pd
 import tensorflow as tf
 
 
@@ -52,6 +53,7 @@ DATASET_DIR = get_path("dataset")
 
 MANIFESTS      = get_path("manifests")
 PROCESSED_DATA = get_path("processed_data")
+
 
 REPORTS            = get_path("reports")
 GATES              = get_path("gates")

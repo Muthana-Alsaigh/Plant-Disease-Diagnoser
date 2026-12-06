@@ -5,14 +5,15 @@ project:
 
 paths:
   dataset:        data/Plant_leave_diseases_dataset_without_augmentation
-  manifests:      data/manifests
-  processed_data: data/processed
+  manifests:      artifacts/manifests
+  processed_data: artifacts/processed
 
   reports:            reports
   gates:              reports/gates
   metrics:            reports/metrics
   plots:              reports/plots
   comparison_reports: reports/model_comparison
+  ingestions:         reports/ingestions
 
   models:        models
   checkpoints:   models/checkpoints
@@ -45,6 +46,7 @@ data:
     validation: 0.15
     test: 0.15
     random_state: 42
+    duplicate_hash_threshold: 0
     supported_splits:
       - train
       - validation

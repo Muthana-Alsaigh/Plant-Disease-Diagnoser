@@ -17,3 +17,42 @@ stages:
     outs:
       - reports/ingestion/inventory.csv
       - reports/ingestion/invalid_images.csv
+
+
+  feature_engineering:
+    cmd: uv run python src/feature.py
+
+    deps:
+      - src/feature.py
+      - params.yaml
+      - reports/ingestion/inventory.csv
+
+    params:
+      - paths.manifests
+      - paths.processed_data
+      - paths.reports
+
+      - data.image.height
+      - data.image.width
+      - data.image_extensions
+
+      - data.split.train
+      - data.split.validation
+      - data.split.test
+      - data.split.random_state
+      - data.split.duplicate_hash_threshold
+
+      - preprocessing.batch_size
+      - preprocessing.cache
+      - preprocessing.shuffle
+      - preprocessing.prefetch
+
+    outs:
+      - artifacts/manifests/train.csv
+      - artifacts/manifests/validation.csv
+      - artifacts/manifests/test.csv
+
+      - artifacts/processed/label_mappings.json
+
+      - reports/feature_engineering/split_summary.json
+      - reports/feature_engineering/class_distribution.csv
