@@ -3,6 +3,7 @@ import logging
 
 # Input
 INVENTORY_PATH = get_path("ingestion") / "inventory.csv"
+print(INVENTORY_PATH)
 
 # Output
 DATASET_MANIFEST_PATH  = MANIFESTS / "dataset.csv"
@@ -74,7 +75,7 @@ dataframe: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     )
 
     dataframe["extension_supported"] = (
-        dataframe["extension"].isin(SUPPORTED_EXTENSIONS)
+        dataframe["extension"].isin(IMAGE_EXTENSIONS)
     )
 
     # Build an explicit exclusion reason for auditing.

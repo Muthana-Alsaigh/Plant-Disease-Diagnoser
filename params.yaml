@@ -13,7 +13,7 @@ paths:
   metrics:            reports/metrics
   plots:              reports/plots
   comparison_reports: reports/model_comparison
-  ingestions:         reports/ingestions
+  ingestion:         reports/ingestion
 
   models:        models
   checkpoints:   models/checkpoints

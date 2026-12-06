@@ -1,0 +1,51 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: uv run python src/ingest.py
+    deps:
+    - path: data/Plant_leave_diseases_dataset_without_augmentation
+      hash: md5
+      md5: 28af743bd7732781d23973087f6cba12.dir
+      size: 850785369
+      nfiles: 54305
+    - path: src/common.py
+      hash: md5
+      md5: 9384139dd2aa0066fd5bea7609484ea0
+      size: 12750
+    - path: src/ingest.py
+      hash: md5
+      md5: 15bbc935d38b7cd409d3eb08c62006ee
+      size: 7052
+    - path: src/schemas.py
+      hash: md5
+      md5: 4ba5fe91cb34d9a7e67c0d4d430a6f53
+      size: 2101
+    - path: src/validate.py
+      hash: md5
+      md5: a69eac1e63b0397528926f0b2692fca8
+      size: 4518
+    params:
+      params.yaml:
+        data.image:
+          height: 224
+          width: 224
+          channels: 3
+          color_mode: RGB
+          min_width: 64
+          min_height: 64
+        data.image_extensions:
+        - .jpg
+        - .jpeg
+        - .png
+        - .bmp
+        - .webp
+        paths.dataset: data/Plant_leave_diseases_dataset_without_augmentation
+    outs:
+    - path: reports/ingestion/invalid_images.csv
+      hash: md5
+      md5: 5914e0d2bc44b15143233f34bbcae328
+      size: 134
+    - path: reports/ingestion/inventory.csv
+      hash: md5
+      md5: 4c7cec0abedfd6c045a354659b3173f7
+      size: 14569311
